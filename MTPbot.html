@@ -14,11 +14,7 @@
       --border: #45475a;
       --shadow: rgba(0, 0, 0, 0.35);
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 2rem;
@@ -30,7 +26,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .card {
       width: 100%;
       max-width: 420px;
@@ -39,27 +34,22 @@
       padding: 2rem;
       box-shadow: 0 10px 25px var(--shadow);
     }
-
     h3 {
       margin-top: 0;
       margin-bottom: 1rem;
       font-size: 1.5rem;
       text-align: center;
     }
-
     .input-group {
       margin-bottom: 1rem;
     }
-
     label {
       display: block;
       margin-bottom: 0.25rem;
       font-size: 0.9rem;
       color: var(--accent);
     }
-
-    input,
-    textarea {
+    input, textarea {
       width: 100%;
       padding: 0.75rem 1rem;
       background: var(--bg-color);
@@ -69,19 +59,14 @@
       font-size: 1rem;
       transition: border-color 0.3s, box-shadow 0.3s;
     }
-
-    input:focus,
-    textarea:focus {
+    input:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 2px var(--accent)40;
     }
-
-    input::placeholder,
-    textarea::placeholder {
+    input::placeholder, textarea::placeholder {
       color: var(--placeholder);
     }
-
     button {
       width: 100%;
       margin-top: 0.5rem;
@@ -96,12 +81,10 @@
       transition: transform 0.15s, box-shadow 0.15s;
       box-shadow: 0 4px 6px var(--shadow);
     }
-
     button:hover {
       transform: translateY(-2px);
       box-shadow: 0 6px 12px var(--shadow);
     }
-
     button:active {
       transform: translateY(0);
       box-shadow: 0 2px 4px var(--shadow);
@@ -118,6 +101,11 @@
     </div>
 
     <div class="input-group">
+      <label for="contacts">Контакты для обратной связи</label>
+      <input id="contacts" type="text" placeholder="Телефон / e-mail / Telegram" />
+    </div>
+
+    <div class="input-group">
       <label for="comment">Комментарий</label>
       <textarea id="comment" rows="5" placeholder="Подробности вашего вопроса или предложения"></textarea>
     </div>
@@ -127,9 +115,18 @@
 
   <script>
     function sendData() {
+      const subject = document.getElementById('subject').value.trim();
+      const contacts = document.getElementById('contacts').value.trim();
+      const comment = document.getElementById('comment').value.trim();
+
+      if (!subject || !contacts) {
+        alert("Заполните, пожалуйста, тему и контакты");
+        return;
+      }
+
       const data = {
-        subject: document.getElementById('subject').value.trim(),
-        comment: document.getElementById('comment').value.trim()
+        subject: subject + " " + contacts,   // ← склеиваем в одну строку
+        comment: comment
       };
       Telegram.WebApp.sendData(JSON.stringify(data));
       Telegram.WebApp.close();
