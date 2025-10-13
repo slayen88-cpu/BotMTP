@@ -13,6 +13,7 @@
       --placeholder: #6c7086;
       --border: #45475a;
       --shadow: rgba(0, 0, 0, 0.35);
+      --error: #f38ba8;
     }
     * { box-sizing: border-box; }
     body {
@@ -49,6 +50,10 @@
       font-size: 0.9rem;
       color: var(--accent);
     }
+    .required::after {
+      content: " *";
+      color: var(--error);
+    }
     input, textarea {
       width: 100%;
       padding: 0.75rem 1rem;
@@ -66,6 +71,16 @@
     }
     input::placeholder, textarea::placeholder {
       color: var(--placeholder);
+    }
+    .error {
+      border-color: var(--error) !important;
+      box-shadow: 0 0 0 2px var(--error)40 !important;
+    }
+    .error-message {
+      color: var(--error);
+      font-size: 0.8rem;
+      margin-top: 0.25rem;
+      display: none;
     }
     button {
       width: 100%;
@@ -96,13 +111,15 @@
     <h3>Напишите нам</h3>
 
     <div class="input-group">
-      <label for="subject">Тема письма</label>
+      <label for="subject" class="required">Тема письма</label>
       <input id="subject" type="text" placeholder="Кратко опишите тему" />
+      <div class="error-message" id="subject-error">Пожалуйста, заполните тему письма</div>
     </div>
 
     <div class="input-group">
-      <label for="contacts">Контакты для обратной связи</label>
+      <label for="contacts" class="required">Контакты для обратной связи</label>
       <input id="contacts" type="text" placeholder="Телефон / e-mail / Telegram" />
+      <div class="error-message" id="contacts-error">Пожалуйста, укажите контакты для связи</div>
     </div>
 
     <div class="input-group">
@@ -115,22 +132,77 @@
 
   <script>
     function sendData() {
-      const subject = document.getElementById('subject').value.trim();
-      const contacts = document.getElementById('contacts').value.trim();
-      const comment = document.getElementById('comment').value.trim();
+      const subject = document.getElementById('subject');
+      const contacts = document.getElementById('contacts');
+      
+      const subjectValue = subject.value.trim();
+      const contactsValue = contacts.value.trim();
+      const commentValue = document.getElementById('comment').value.trim();
 
-      if (!subject || !contacts) {
-        alert("Заполните, пожалуйста, тему и контакты");
+      // Сбрасываем предыдущие ошибки
+      resetErrors();
+
+      let hasError = false;
+
+      if (!subjectValue) {
+        showError(subject, 'subject-error');
+        hasError = true;
+      }
+
+      if (!contactsValue) {
+        showError(contacts, 'contacts-error');
+        hasError = true;
+      }
+
+      if (hasError) {
+        // Прокручиваем к первой ошибке
+        const firstError = document.querySelector('.error');
+        if (firstError) {
+          firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         return;
       }
 
       const data = {
-        subject: subject + " " + contacts,   // ← склеиваем в одну строку
-        comment: comment
+        subject: subjectValue + " " + contactsValue,
+        comment: commentValue
       };
+      
       Telegram.WebApp.sendData(JSON.stringify(data));
       Telegram.WebApp.close();
     }
+
+    function showError(inputElement, errorId) {
+      inputElement.classList.add('error');
+      document.getElementById(errorId).style.display = 'block';
+    }
+
+    function resetErrors() {
+      // Убираем подсветку ошибок
+      const errorInputs = document.querySelectorAll('.error');
+      errorInputs.forEach(input => input.classList.remove('error'));
+      
+      // Скрываем сообщения об ошибках
+      const errorMessages = document.querySelectorAll('.error-message');
+      errorMessages.forEach(msg => msg.style.display = 'none');
+    }
+
+    // Добавляем обработчики событий для сброса ошибок при вводе
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('input, textarea');
+      inputs.forEach(input => {
+        input.addEventListener('input', function() {
+          if (this.classList.contains('error')) {
+            this.classList.remove('error');
+            const errorId = this.id + '-error';
+            const errorElement = document.getElementById(errorId);
+            if (errorElement) {
+              errorElement.style.display = 'none';
+            }
+          }
+        });
+      });
+    });
   </script>
 </body>
 </html>
